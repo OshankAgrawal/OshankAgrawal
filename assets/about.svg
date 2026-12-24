@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="252" viewBox="0 0 860 252" role="img" aria-label="About Oshank Agrawal">
+  <defs>
+    <linearGradient id="abt-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="50%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fce7f3"/>
+    </linearGradient>
+    <filter id="abt-orb-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="abt-shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#64748b" flood-opacity="0.12"/>
+    </filter>
+    <clipPath id="abt-clip">
+      <rect width="860" height="252" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#abt-clip)">
+    <rect width="860" height="252" fill="url(#abt-bg)"/>
+    <circle cx="780" cy="30" r="105" fill="#818cf8" fill-opacity="0.26" filter="url(#abt-orb-blur)"/>
+    <circle cx="90" cy="220" r="110" fill="#38bdf8" fill-opacity="0.24" filter="url(#abt-orb-blur)"/>
+    <circle cx="480" cy="180" r="115" fill="#f472b6" fill-opacity="0.18" filter="url(#abt-orb-blur)"/>
+
+    <rect x="8" y="8" width="844" height="236" rx="14" fill="#ffffff" fill-opacity="0.34" stroke="#ffffff" stroke-opacity="0.78" stroke-width="1.2"/>
+
+    <text x="26" y="36" fill="#4f46e5" font-size="15.5" font-weight="700" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">
+      ~/about-me
+    </text>
+    <text x="834" y="36" text-anchor="end" fill="#64748b" font-size="10.2" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">
+      B.Tech AI &amp; DS · 8.57 CGPA
+    </text>
+
+    <!-- Row 1: Left -->
+    <g filter="url(#abt-shadow)">
+      <rect x="22" y="52" width="400" height="54" rx="12" fill="#ffffff" fill-opacity="0.65" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"/>
+    </g>
+    <rect x="22" y="62" width="4" height="34" rx="2" fill="#4f46e5"/>
+    <text x="38" y="73" fill="#475569" font-size="9.8" font-weight="600" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">CURRENT ROLE</text>
+    <text x="38" y="93" fill="#0f172a" font-size="12.2" font-weight="700" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">Jr. ML Engineer @ Robotronix</text>
+
+    <!-- Row 1: Right -->
+    <g filter="url(#abt-shadow)">
+      <rect x="438" y="52" width="400" height="54" rx="12" fill="#ffffff" fill-opacity="0.65" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"/>
+    </g>
+    <rect x="438" y="62" width="4" height="34" rx="2" fill="#0284c7"/>
+    <text x="454" y="73" fill="#475569" font-size="9.8" font-weight="600" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">CORE FOCUS</text>
+    <text x="454" y="93" fill="#0f172a" font-size="12.2" font-weight="700" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">AI Backend, CV &amp; RAG Systems</text>
+
+    <!-- Row 2: Left -->
+    <g filter="url(#abt-shadow)">
+      <rect x="22" y="118" width="400" height="54" rx="12" fill="#ffffff" fill-opacity="0.65" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"/>
+    </g>
+    <rect x="22" y="128" width="4" height="34" rx="2" fill="#7c3aed"/>
+    <text x="38" y="139" fill="#475569" font-size="9.8" font-weight="600" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">CURRENTLY EXPLORING</text>
+    <text x="38" y="159" fill="#0f172a" font-size="12.2" font-weight="700" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">LangGraph · MCP · Eval Pipelines</text>
+
+    <!-- Row 2: Right -->
+    <g filter="url(#abt-shadow)">
+      <rect x="438" y="118" width="400" height="54" rx="12" fill="#ffffff" fill-opacity="0.65" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"/>
+    </g>
+    <rect x="438" y="128" width="4" height="34" rx="2" fill="#059669"/>
+    <text x="454" y="139" fill="#475569" font-size="9.8" font-weight="600" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">PROBLEM SOLVING</text>
+    <text x="454" y="159" fill="#0f172a" font-size="12.2" font-weight="700" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">600+ DSA Problems Solved</text>
+
+    <!-- Row 3: Full-width highlight -->
+    <g filter="url(#abt-shadow)">
+      <rect x="22" y="184" width="816" height="46" rx="12" fill="#ffffff" fill-opacity="0.65" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.2"/>
+    </g>
+    <rect x="22" y="193" width="4" height="28" rx="2" fill="#ea580c"/>
+    <text x="38" y="212" fill="#1e293b" font-size="11.6" font-weight="500" font-family="'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace">
+      Open to feedback &amp; collaborations · 13+ AI/ML &amp; backend projects on my portfolio ↓
+    </text>
+  </g>
+
+  <rect width="860" height="252" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="2"/>
+</svg>

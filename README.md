@@ -1,17 +1,14 @@
 ### Hey 👋
 
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&customColorList=0,2,24&height=180&section=header&text=HEY,%20I'M%20OSHANK&fontSize=50&fontColor=1e293b&fontAlignY=52&animation=fadeIn" width="100%" alt="Hey, I'm Oshank" />
+  <img src="./assets/header.svg" width="100%" alt="Hey, I'm Oshank" />
+  <br /><br />
+  <img src="./assets/about.svg" width="100%" alt="About Oshank Agrawal" />
+  <br /><br />
+  <a href="https://oshankagrawal.github.io/portfolio/" target="_blank" rel="noreferrer">
+    <img src="https://img.shields.io/badge/Explore%20My%20Portfolio%20-4F46E5?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Explore My Portfolio" />
+  </a>
 </div>
-
----
-
-💡 Passionate about building practical AI applications & solving real-world problems.  
-🧠 Diving deeper into **Computer Vision**, **Generative AI**, and **Python Backend Systems**.  
-💼 Currently working as a **Jr. Machine Learning Engineer** at **Robotronix Engineering Tech Pvt. Ltd.**, Indore.  
-🌱 I'm currently exploring **LangGraph**, **Model Context Protocol (MCP)**, and **retrieval quality evaluation**.  
-🧩 Solved **600+ DSA problems** across LeetCode, GeeksforGeeks, HackerRank, and CodeStudio.  
-📄 Visit my **[Portfolio](https://oshankagrawal.github.io/portfolio/)** for more details, case studies, and all 13 projects. I'm open to feedback and collaborations!
 
 ---
 
