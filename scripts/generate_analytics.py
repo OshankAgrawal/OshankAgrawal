@@ -29,8 +29,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import requests
 
+# Configure monospace font globally for all matplotlib charts
+plt.rcParams["font.family"] = "monospace"
+plt.rcParams["font.monospace"] = [
+    "JetBrains Mono",
+    "Fira Code",
+    "DejaVu Sans Mono",
+    "Liberation Mono",
+    "Consolas",
+]
+FONT_FAMILY_SVG = "'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace"
+
 # ---------------------------------------------------------------------------
-# Configuration & Theme (matches Tokyo Night dark aesthetic)
+# Configuration & Theme (Light Glassmorphism aesthetic)
 # ---------------------------------------------------------------------------
 USERNAME = os.getenv("GITHUB_USERNAME", "OshankAgrawal").strip()
 TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
@@ -39,38 +50,38 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
 README_PATH = ROOT / "README.md"
 
-BG_COLOR = "#1a1b26"
-CARD_COLOR = "#24283b"
-BORDER_COLOR = "#3b4261"
-TEXT_COLOR = "#c0caf5"
-MUTED_COLOR = "#9aa5ce"
-ACCENT_BLUE = "#7aa2f7"
-ACCENT_CYAN = "#7dcfff"
-ACCENT_GREEN = "#9ece6a"
-ACCENT_PURPLE = "#bb9af7"
-ACCENT_ORANGE = "#ff9e64"
+BG_COLOR = "#eef2ff"
+CARD_COLOR = "#ffffff"
+BORDER_COLOR = "#cbd5e1"
+TEXT_COLOR = "#0f172a"
+MUTED_COLOR = "#475569"
+ACCENT_BLUE = "#4f46e5"
+ACCENT_CYAN = "#0284c7"
+ACCENT_GREEN = "#059669"
+ACCENT_PURPLE = "#7c3aed"
+ACCENT_ORANGE = "#ea580c"
 
 LANGUAGE_COLORS = {
-    "Python": "#3572A5",
-    "JavaScript": "#f1e05a",
-    "TypeScript": "#3178c6",
-    "Java": "#b07219",
-    "C++": "#f34b7d",
-    "C": "#555555",
-    "HTML": "#e34c26",
-    "CSS": "#563d7c",
-    "Jupyter Notebook": "#DA5B0B",
-    "Shell": "#89e051",
-    "Dockerfile": "#384d54",
-    "SQL": "#e38c00",
-    "EJS": "#a91e50",
-    "Go": "#00ADD8",
-    "Rust": "#dea584",
-    "Other": "#7f849c",
+    "Python": "#4f46e5",
+    "JavaScript": "#f59e0b",
+    "TypeScript": "#2563eb",
+    "Java": "#ea580c",
+    "C++": "#e11d48",
+    "C": "#64748b",
+    "HTML": "#f97316",
+    "CSS": "#7c3aed",
+    "Jupyter Notebook": "#d97706",
+    "Shell": "#10b981",
+    "Dockerfile": "#0ea5e9",
+    "SQL": "#06b6d4",
+    "EJS": "#ec4899",
+    "Go": "#0284c7",
+    "Rust": "#b45309",
+    "Other": "#94a3b8",
 }
 FALLBACK_PALETTE = [
-    "#7aa2f7", "#bb9af7", "#7dcfff", "#9ece6a",
-    "#ff9e64", "#f7768e", "#e0af68", "#2ac3de",
+    "#6366f1", "#0ea5e9", "#8b5cf6", "#10b981",
+    "#f43f5e", "#f59e0b", "#06b6d4", "#ec4899",
 ]
 
 SESSION = requests.Session()
@@ -352,7 +363,7 @@ def fallback_commit_dates_from_repos(repos: list[dict[str, Any]], now: datetime)
 # Chart Generators
 # ---------------------------------------------------------------------------
 def generate_summary_card(stats: dict[str, Any], out_path: Path) -> None:
-    """Create a crisp dark-themed SVG dashboard card with key profile metrics."""
+    """Create a light Glassmorphism SVG dashboard card with key profile metrics."""
     updated = escape(stats["updated_at"])
     items = [
         ("Total Commits (All-Time)", f"{stats['total_commits']:,}", ACCENT_CYAN),
@@ -369,11 +380,11 @@ def generate_summary_card(stats: dict[str, Any], out_path: Path) -> None:
         ("Followers / Following", f"{stats['followers']:,} / {stats['following']:,}", ACCENT_BLUE),
     ]
 
-    width, height = 860, 320
+    width, height = 860, 326
     cols = 4
     card_w, card_h = 196, 66
     gap_x, gap_y = 14, 14
-    start_x, start_y = 18, 62
+    start_x, start_y = 18, 64
 
     tiles_svg = []
     for idx, (label, value, color) in enumerate(items):
@@ -382,34 +393,59 @@ def generate_summary_card(stats: dict[str, Any], out_path: Path) -> None:
         x = start_x + c * (card_w + gap_x)
         y = start_y + r * (card_h + gap_y)
         tiles_svg.append(
-            f'<rect x="{x}" y="{y}" width="{card_w}" height="{card_h}" rx="8" '
-            f'fill="{CARD_COLOR}" stroke="{BORDER_COLOR}" stroke-width="1"/>'
-            f'<rect x="{x}" y="{y}" width="4" height="{card_h}" rx="2" fill="{color}"/>'
-            f'<text x="{x + 14}" y="{y + 24}" fill="{MUTED_COLOR}" font-size="11.5" '
-            f'font-family="Segoe UI, Arial, sans-serif">{escape(label)}</text>'
-            f'<text x="{x + 14}" y="{y + 49}" fill="{TEXT_COLOR}" font-size="19" font-weight="700" '
-            f'font-family="Segoe UI, Arial, sans-serif">{escape(value)}</text>'
+            f'<g filter="url(#glass-shadow)">'
+            f'<rect x="{x}" y="{y}" width="{card_w}" height="{card_h}" rx="12" '
+            f'fill="#ffffff" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.2"/>'
+            f'</g>'
+            f'<rect x="{x}" y="{y + 10}" width="4" height="{card_h - 20}" rx="2" fill="{color}" fill-opacity="0.9"/>'
+            f'<text x="{x + 14}" y="{y + 24}" fill="{MUTED_COLOR}" font-size="10.2" '
+            f'font-family="{FONT_FAMILY_SVG}">{escape(label)}</text>'
+            f'<text x="{x + 14}" y="{y + 49}" fill="{TEXT_COLOR}" font-size="16" font-weight="700" '
+            f'font-family="{FONT_FAMILY_SVG}">{escape(value)}</text>'
         )
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="GitHub Analytics Summary">
-  <rect width="{width}" height="{height}" rx="12" fill="{BG_COLOR}" stroke="{BORDER_COLOR}" stroke-width="1.5"/>
-  <text x="20" y="34" fill="{ACCENT_BLUE}" font-size="18" font-weight="700" font-family="Segoe UI, Arial, sans-serif">
-    {escape(USERNAME)} · GitHub Analytics Overview
-  </text>
-  <text x="{width - 20}" y="34" text-anchor="end" fill="{MUTED_COLOR}" font-size="11" font-family="Segoe UI, Arial, sans-serif">
-    Updated: {updated}
-  </text>
-  {"".join(tiles_svg)}
-  <text x="20" y="{height - 14}" fill="{MUTED_COLOR}" font-size="10.5" font-family="Segoe UI, Arial, sans-serif">
-    Source: GitHub API ({escape(stats["data_source"])}) · Stars/Forks/Languages aggregated across non-fork owned repositories
-  </text>
+  <defs>
+    <linearGradient id="glass-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0e7ff"/>
+      <stop offset="50%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fce7f3"/>
+    </linearGradient>
+    <filter id="orb-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="36"/>
+    </filter>
+    <filter id="glass-shadow" x="-10%" y="-10%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#64748b" flood-opacity="0.14"/>
+    </filter>
+    <clipPath id="card-clip">
+      <rect width="{width}" height="{height}" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#card-clip)">
+    <rect width="{width}" height="{height}" fill="url(#glass-bg)"/>
+    <circle cx="110" cy="40" r="110" fill="#818cf8" fill-opacity="0.28" filter="url(#orb-blur)"/>
+    <circle cx="760" cy="70" r="120" fill="#38bdf8" fill-opacity="0.25" filter="url(#orb-blur)"/>
+    <circle cx="430" cy="300" r="130" fill="#f472b6" fill-opacity="0.20" filter="url(#orb-blur)"/>
+    <rect x="8" y="8" width="{width - 16}" height="{height - 16}" rx="14" fill="#ffffff" fill-opacity="0.32" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.2"/>
+    <text x="22" y="38" fill="{ACCENT_BLUE}" font-size="17" font-weight="700" font-family="{FONT_FAMILY_SVG}">
+      {escape(USERNAME)} · GitHub Analytics Overview
+    </text>
+    <text x="{width - 22}" y="38" text-anchor="end" fill="{MUTED_COLOR}" font-size="10.2" font-family="{FONT_FAMILY_SVG}">
+      Updated: {updated}
+    </text>
+    {"".join(tiles_svg)}
+    <text x="22" y="{height - 16}" fill="{MUTED_COLOR}" font-size="9.5" font-family="{FONT_FAMILY_SVG}">
+      Source: GitHub API ({escape(stats["data_source"])}) · Stars/Forks/Languages aggregated across non-fork owned repositories
+    </text>
+  </g>
+  <rect width="{width}" height="{height}" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="2"/>
 </svg>
 """
     out_path.write_text(svg, encoding="utf-8")
 
 
 def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
-    """Create a dark-themed donut/pie chart of language byte ratios."""
+    """Create a light Glassmorphism donut/pie chart of language byte ratios."""
     fig, ax = plt.subplots(figsize=(8.6, 4.4), facecolor=BG_COLOR)
     ax.set_facecolor(BG_COLOR)
 
@@ -438,10 +474,10 @@ def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
         sizes,
         colors=colors,
         startangle=140,
-        wedgeprops={"width": 0.44, "edgecolor": BG_COLOR, "linewidth": 2},
+        wedgeprops={"width": 0.44, "edgecolor": "#ffffff", "linewidth": 2.4, "alpha": 0.88},
     )
-    ax.text(0, 0.06, "Languages", ha="center", va="center", color=TEXT_COLOR, fontsize=13, fontweight="bold")
-    ax.text(0, -0.10, f"{len(sorted_langs)} total", ha="center", va="center", color=MUTED_COLOR, fontsize=10)
+    ax.text(0, 0.06, "Languages", ha="center", va="center", color=TEXT_COLOR, fontsize=12.5, fontweight="bold")
+    ax.text(0, -0.10, f"{len(sorted_langs)} total", ha="center", va="center", color=MUTED_COLOR, fontsize=9.8)
 
     legend_labels = [f"{name}  —  {val / total * 100:.1f}%" for name, val in top_langs]
     legend = ax.legend(
@@ -451,10 +487,11 @@ def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
         loc="center left",
         bbox_to_anchor=(1.02, 0.5),
         frameon=True,
-        facecolor=CARD_COLOR,
-        edgecolor=BORDER_COLOR,
+        facecolor="#ffffff",
+        edgecolor="#ffffff",
+        framealpha=0.72,
         labelcolor=TEXT_COLOR,
-        fontsize=10.5,
+        fontsize=10,
     )
     legend.get_title().set_color(ACCENT_BLUE)
     legend.get_title().set_fontweight("bold")
@@ -462,7 +499,7 @@ def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
     ax.set_title(
         "Programming Language Ratio",
         color=ACCENT_BLUE,
-        fontsize=15,
+        fontsize=14.5,
         fontweight="bold",
         pad=14,
     )
@@ -472,10 +509,10 @@ def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
 
 
 def generate_top_repos_chart(repo_commits: list[dict[str, Any]], out_path: Path) -> None:
-    """Create a horizontal bar chart of top 10 repositories by commit count."""
+    """Create a light Glassmorphism horizontal bar chart of top 10 repositories by commit count."""
     top = [r for r in repo_commits if r["commits"] > 0][:10]
     fig, ax = plt.subplots(figsize=(8.6, max(3.6, 0.48 * len(top) + 1.4)), facecolor=BG_COLOR)
-    ax.set_facecolor(BG_COLOR)
+    ax.set_facecolor("#f8faff")
 
     if not top:
         ax.text(0.5, 0.5, "No commit data available", ha="center", va="center", color=TEXT_COLOR, fontsize=14)
@@ -491,7 +528,7 @@ def generate_top_repos_chart(repo_commits: list[dict[str, Any]], out_path: Path)
         for r in reversed(top)
     ]
 
-    bars = ax.barh(names, counts, color=bar_colors, edgecolor=BORDER_COLOR, linewidth=0.8, height=0.62)
+    bars = ax.barh(names, counts, color=bar_colors, edgecolor="#ffffff", linewidth=1.2, height=0.62, alpha=0.86)
     max_count = max(counts)
 
     for bar, count in zip(bars, counts):
@@ -502,16 +539,16 @@ def generate_top_repos_chart(repo_commits: list[dict[str, Any]], out_path: Path)
             va="center",
             ha="left",
             color=TEXT_COLOR,
-            fontsize=10,
+            fontsize=9.8,
             fontweight="bold",
         )
 
     ax.set_xlim(0, max_count * 1.16)
-    ax.set_title("Top Repositories by Number of Commits", color=ACCENT_BLUE, fontsize=15, fontweight="bold", pad=14)
-    ax.set_xlabel("Commits (default branch)", color=MUTED_COLOR, fontsize=10.5)
-    ax.tick_params(axis="x", colors=MUTED_COLOR, labelsize=9.5)
-    ax.tick_params(axis="y", colors=TEXT_COLOR, labelsize=10)
-    ax.grid(axis="x", linestyle="--", alpha=0.25, color=BORDER_COLOR)
+    ax.set_title("Top Repositories by Number of Commits", color=ACCENT_BLUE, fontsize=14.5, fontweight="bold", pad=14)
+    ax.set_xlabel("Commits (default branch)", color=MUTED_COLOR, fontsize=10)
+    ax.tick_params(axis="x", colors=MUTED_COLOR, labelsize=9)
+    ax.tick_params(axis="y", colors=TEXT_COLOR, labelsize=9.5)
+    ax.grid(axis="x", linestyle="--", alpha=0.5, color=BORDER_COLOR)
     ax.set_axisbelow(True)
 
     for spine in ("top", "right"):
@@ -524,9 +561,9 @@ def generate_top_repos_chart(repo_commits: list[dict[str, Any]], out_path: Path)
 
 
 def generate_monthly_commits_chart(monthly: dict[str, int], out_path: Path) -> None:
-    """Create a bar chart of monthly commit contributions over the last 12 months."""
+    """Create a light Glassmorphism bar chart of monthly commit contributions over the last 12 months."""
     fig, ax = plt.subplots(figsize=(8.6, 3.6), facecolor=BG_COLOR)
-    ax.set_facecolor(BG_COLOR)
+    ax.set_facecolor("#f8faff")
 
     if not monthly:
         ax.text(0.5, 0.5, "No monthly activity data available", ha="center", va="center", color=TEXT_COLOR, fontsize=14)
@@ -539,7 +576,7 @@ def generate_monthly_commits_chart(monthly: dict[str, int], out_path: Path) -> N
     values = list(monthly.values())
     max_val = max(values) if values else 1
 
-    bars = ax.bar(labels, values, color=ACCENT_CYAN, edgecolor=BORDER_COLOR, linewidth=0.8, width=0.62)
+    bars = ax.bar(labels, values, color=ACCENT_CYAN, edgecolor="#ffffff", linewidth=1.2, width=0.62, alpha=0.84)
     for bar, val in zip(bars, values):
         if val > 0:
             ax.text(
@@ -549,16 +586,16 @@ def generate_monthly_commits_chart(monthly: dict[str, int], out_path: Path) -> N
                 ha="center",
                 va="bottom",
                 color=TEXT_COLOR,
-                fontsize=9,
+                fontsize=8.8,
                 fontweight="bold",
             )
 
     ax.set_ylim(0, max(max_val * 1.22, 5))
-    ax.set_title("Monthly Commit Activity (Last 12 Months)", color=ACCENT_BLUE, fontsize=15, fontweight="bold", pad=14)
-    ax.set_ylabel("Commits / Contributions", color=MUTED_COLOR, fontsize=10.5)
-    ax.tick_params(axis="x", colors=TEXT_COLOR, labelsize=9, rotation=25)
-    ax.tick_params(axis="y", colors=MUTED_COLOR, labelsize=9.5)
-    ax.grid(axis="y", linestyle="--", alpha=0.25, color=BORDER_COLOR)
+    ax.set_title("Monthly Commit Activity (Last 12 Months)", color=ACCENT_BLUE, fontsize=14.5, fontweight="bold", pad=14)
+    ax.set_ylabel("Commits / Contributions", color=MUTED_COLOR, fontsize=10)
+    ax.tick_params(axis="x", colors=TEXT_COLOR, labelsize=8.8, rotation=25)
+    ax.tick_params(axis="y", colors=MUTED_COLOR, labelsize=9)
+    ax.grid(axis="y", linestyle="--", alpha=0.5, color=BORDER_COLOR)
     ax.set_axisbelow(True)
 
     for spine in ("top", "right"):
