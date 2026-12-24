@@ -607,7 +607,11 @@ def build_readme_block(
 
 
 def update_readme(block: str) -> None:
-    content = README_PATH.read_text(encoding="utf-8")
+    raw = README_PATH.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        content = raw.decode("utf-16")
+    else:
+        content = raw.decode("utf-8-sig")
     pattern = re.compile(r"<!-- ANALYTICS_START -->.*?<!-- ANALYTICS_END -->", re.DOTALL)
     if pattern.search(content):
         new_content = pattern.sub(block, content)
