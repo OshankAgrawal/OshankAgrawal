@@ -41,7 +41,7 @@ plt.rcParams["font.monospace"] = [
 FONT_FAMILY_SVG = "'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', Consolas, monospace"
 
 # ---------------------------------------------------------------------------
-# Configuration & Theme (Light Glassmorphism aesthetic)
+# Configuration & Theme (Light Glassmorphism — Coastal Sage palette)
 # ---------------------------------------------------------------------------
 USERNAME = os.getenv("GITHUB_USERNAME", "OshankAgrawal").strip()
 TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
@@ -50,39 +50,70 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
 README_PATH = ROOT / "README.md"
 
-BG_COLOR = "#eef2ff"
+BG_COLOR = "#eaf5f3"
 CARD_COLOR = "#ffffff"
 BORDER_COLOR = "#cbd5e1"
 TEXT_COLOR = "#0f172a"
 MUTED_COLOR = "#475569"
-ACCENT_BLUE = "#4f46e5"
+ACCENT_BLUE = "#0f766e"
 ACCENT_CYAN = "#0284c7"
-ACCENT_GREEN = "#059669"
-ACCENT_PURPLE = "#7c3aed"
-ACCENT_ORANGE = "#ea580c"
+ACCENT_GREEN = "#15803d"
+ACCENT_PURPLE = "#0d9488"
+ACCENT_ORANGE = "#dc6b4a"
 
 LANGUAGE_COLORS = {
-    "Python": "#4f46e5",
-    "JavaScript": "#f59e0b",
-    "TypeScript": "#2563eb",
-    "Java": "#ea580c",
-    "C++": "#e11d48",
-    "C": "#64748b",
-    "HTML": "#f97316",
-    "CSS": "#7c3aed",
-    "Jupyter Notebook": "#d97706",
-    "Shell": "#10b981",
-    "Dockerfile": "#0ea5e9",
-    "SQL": "#06b6d4",
-    "EJS": "#ec4899",
-    "Go": "#0284c7",
+    "Python": "#0284c7",
+    "JavaScript": "#d9a406",
+    "TypeScript": "#0369a1",
+    "Java": "#15803d",
+    "C++": "#365314",
+    "C": "#52796f",
+    "HTML": "#dc6b4a",
+    "CSS": "#38bdf8",
+    "Jupyter Notebook": "#0d9488",
+    "Shell": "#16a34a",
+    "Dockerfile": "#0369a1",
+    "SQL": "#ca8a04",
+    "EJS": "#52796f",
+    "Go": "#0ea5e9",
     "Rust": "#b45309",
     "Other": "#94a3b8",
 }
 FALLBACK_PALETTE = [
-    "#6366f1", "#0ea5e9", "#8b5cf6", "#10b981",
-    "#f43f5e", "#f59e0b", "#06b6d4", "#ec4899",
+    "#0284c7", "#15803d", "#0d9488", "#d9a406",
+    "#dc6b4a", "#38bdf8", "#52796f", "#0369a1",
 ]
+
+# File extension mapping for source-file language counts (.ipynb counted as Python)
+EXT_LANG_MAP = {
+    ".py": "Python",
+    ".ipynb": "Python",
+    ".java": "Java",
+    ".js": "JavaScript",
+    ".mjs": "JavaScript",
+    ".cjs": "JavaScript",
+    ".jsx": "JavaScript",
+    ".ts": "TypeScript",
+    ".tsx": "TypeScript",
+    ".html": "HTML",
+    ".htm": "HTML",
+    ".css": "CSS",
+    ".scss": "CSS",
+    ".ejs": "EJS",
+    ".sql": "SQL",
+    ".c": "C",
+    ".cpp": "C++",
+    ".h": "C/C++",
+    ".sh": "Shell",
+    ".go": "Go",
+    ".rs": "Rust",
+    ".php": "PHP",
+    ".rb": "Ruby",
+    ".kt": "Kotlin",
+    ".swift": "Swift",
+    ".r": "R",
+}
+SKIP_DIRS = ("node_modules/", ".git/", "venv/", ".venv/", "__pycache__/", "dist/", "build/")
 
 SESSION = requests.Session()
 SESSION.headers.update({"Accept": "application/vnd.github+json"})
@@ -128,11 +159,34 @@ def fetch_repositories() -> list[dict[str, Any]]:
     return repos
 
 
-def fetch_repo_languages(repo_full_name: str) -> dict[str, int]:
+def fetch_repo_file_languages(repo_full_name: str, default_branch: str) -> dict[str, int]:
+    """Count source files per language on default branch (.ipynb counted as Python)."""
+    counts: dict[str, int] = defaultdict(int)
     try:
-        return rest_get(f"{REST_BASE}/repos/{repo_full_name}/languages").json()
+        resp = SESSION.get(
+            f"{REST_BASE}/repos/{repo_full_name}/git/trees/{default_branch}",
+            params={"recursive": 1},
+            timeout=30,
+        )
+        if resp.status_code in (404, 409):  # missing branch or empty repo
+            return {}
+        resp.raise_for_status()
+        for item in resp.json().get("tree", []):
+            if item.get("type") != "blob":
+                continue
+            path = item.get("path", "")
+            if any(sd in path for sd in SKIP_DIRS):
+                continue
+            base = os.path.basename(path).lower()
+            if base == "dockerfile":
+                counts["Dockerfile"] += 1
+                continue
+            _, ext = os.path.splitext(base)
+            if ext in EXT_LANG_MAP:
+                counts[EXT_LANG_MAP[ext]] += 1
     except requests.RequestException:
         return {}
+    return dict(counts)
 
 
 def fetch_repo_commit_count(repo_full_name: str, default_branch: str) -> int:
@@ -407,9 +461,9 @@ def generate_summary_card(stats: dict[str, Any], out_path: Path) -> None:
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="GitHub Analytics Summary">
   <defs>
     <linearGradient id="glass-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#e0e7ff"/>
-      <stop offset="50%" stop-color="#e0f2fe"/>
-      <stop offset="100%" stop-color="#fce7f3"/>
+      <stop offset="0%" stop-color="#e4f4f6"/>
+      <stop offset="50%" stop-color="#ecf6f1"/>
+      <stop offset="100%" stop-color="#f5f7ec"/>
     </linearGradient>
     <filter id="orb-blur" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="36"/>
@@ -423,9 +477,9 @@ def generate_summary_card(stats: dict[str, Any], out_path: Path) -> None:
   </defs>
   <g clip-path="url(#card-clip)">
     <rect width="{width}" height="{height}" fill="url(#glass-bg)"/>
-    <circle cx="110" cy="40" r="110" fill="#818cf8" fill-opacity="0.28" filter="url(#orb-blur)"/>
-    <circle cx="760" cy="70" r="120" fill="#38bdf8" fill-opacity="0.25" filter="url(#orb-blur)"/>
-    <circle cx="430" cy="300" r="130" fill="#f472b6" fill-opacity="0.20" filter="url(#orb-blur)"/>
+    <circle cx="110" cy="40" r="110" fill="#38bdf8" fill-opacity="0.26" filter="url(#orb-blur)"/>
+    <circle cx="760" cy="70" r="120" fill="#10b981" fill-opacity="0.22" filter="url(#orb-blur)"/>
+    <circle cx="430" cy="300" r="130" fill="#d9a406" fill-opacity="0.16" filter="url(#orb-blur)"/>
     <rect x="8" y="8" width="{width - 16}" height="{height - 16}" rx="14" fill="#ffffff" fill-opacity="0.32" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.2"/>
     <text x="22" y="38" fill="{ACCENT_BLUE}" font-size="17" font-weight="700" font-family="{FONT_FAMILY_SVG}">
       {escape(USERNAME)} · GitHub Analytics Overview
@@ -444,27 +498,31 @@ def generate_summary_card(stats: dict[str, Any], out_path: Path) -> None:
     out_path.write_text(svg, encoding="utf-8")
 
 
-def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
-    """Create a light Glassmorphism donut/pie chart of language byte ratios."""
-    fig, ax = plt.subplots(figsize=(8.6, 4.4), facecolor=BG_COLOR)
+def _draw_donut(
+    ax: Any,
+    counts: dict[str, int],
+    subtitle: str,
+    center_top: str,
+    center_bottom: str,
+    legend_title: str,
+) -> None:
+    """Helper to draw one frosted Glassmorphism donut chart with its legend below."""
     ax.set_facecolor(BG_COLOR)
-
-    total = sum(lang_bytes.values())
+    filtered = {k: v for k, v in counts.items() if v > 0}
+    total = sum(filtered.values())
     if total == 0:
-        ax.text(0.5, 0.5, "No language data available", ha="center", va="center", color=TEXT_COLOR, fontsize=14)
+        ax.text(0.5, 0.5, "No data", ha="center", va="center", color=TEXT_COLOR, fontsize=12)
         ax.axis("off")
-        fig.savefig(out_path, format="svg", facecolor=BG_COLOR, bbox_inches="tight", pad_inches=0.2)
-        plt.close(fig)
         return
 
-    sorted_langs = sorted(lang_bytes.items(), key=lambda x: x[1], reverse=True)
-    top_langs = sorted_langs[:7]
-    other_bytes = sum(v for _, v in sorted_langs[7:])
-    if other_bytes > 0:
-        top_langs.append(("Other", other_bytes))
+    sorted_items = sorted(filtered.items(), key=lambda x: x[1], reverse=True)
+    top_items = sorted_items[:7]
+    other_sum = sum(v for _, v in sorted_items[7:])
+    if other_sum > 0:
+        top_items.append(("Other", other_sum))
 
-    labels = [name for name, _ in top_langs]
-    sizes = [val for _, val in top_langs]
+    labels = [name for name, _ in top_items]
+    sizes = [val for _, val in top_items]
     colors = [
         LANGUAGE_COLORS.get(name, FALLBACK_PALETTE[i % len(FALLBACK_PALETTE)])
         for i, name in enumerate(labels)
@@ -474,34 +532,76 @@ def generate_languages_pie(lang_bytes: dict[str, int], out_path: Path) -> None:
         sizes,
         colors=colors,
         startangle=140,
-        wedgeprops={"width": 0.44, "edgecolor": "#ffffff", "linewidth": 2.4, "alpha": 0.88},
+        radius=0.95,
+        wedgeprops={"width": 0.40, "edgecolor": "#ffffff", "linewidth": 2.2, "alpha": 0.88},
     )
-    ax.text(0, 0.06, "Languages", ha="center", va="center", color=TEXT_COLOR, fontsize=12.5, fontweight="bold")
-    ax.text(0, -0.10, f"{len(sorted_langs)} total", ha="center", va="center", color=MUTED_COLOR, fontsize=9.8)
+    ax.text(0, 0.06, center_top, ha="center", va="center", color=TEXT_COLOR, fontsize=11.5, fontweight="bold")
+    ax.text(0, -0.11, center_bottom, ha="center", va="center", color=MUTED_COLOR, fontsize=9.2)
+    ax.set_title(subtitle, color=TEXT_COLOR, fontsize=11.8, fontweight="bold", pad=8)
 
-    legend_labels = [f"{name}  —  {val / total * 100:.1f}%" for name, val in top_langs]
+    legend_labels = [f"{name}: {val} ({val / total * 100:.1f}%)" for name, val in top_items]
     legend = ax.legend(
         wedges,
         legend_labels,
-        title="Breakdown (by code bytes)",
-        loc="center left",
-        bbox_to_anchor=(1.02, 0.5),
+        title=legend_title,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.02),
+        ncol=1,
         frameon=True,
         facecolor="#ffffff",
         edgecolor="#ffffff",
         framealpha=0.72,
         labelcolor=TEXT_COLOR,
-        fontsize=10,
+        fontsize=9.2,
     )
     legend.get_title().set_color(ACCENT_BLUE)
     legend.get_title().set_fontweight("bold")
+    legend.get_title().set_fontsize(9.4)
 
-    ax.set_title(
+
+def generate_languages_pie(
+    file_counts: dict[str, int],
+    repo_counts: dict[str, int],
+    out_path: Path,
+) -> None:
+    """Create a light Glassmorphism dual-donut chart: by source files & by repositories."""
+    fig, (ax_left, ax_right) = plt.subplots(1, 2, figsize=(9.4, 5.8), facecolor=BG_COLOR)
+    fig.subplots_adjust(wspace=0.18, bottom=0.34, top=0.84)
+
+    total_files = sum(file_counts.values())
+    total_repos = sum(repo_counts.values())
+
+    _draw_donut(
+        ax_left,
+        file_counts,
+        "By Source Files (.ipynb → Python)",
+        f"{total_files:,}",
+        "files",
+        "Codebase File Breakdown",
+    )
+    _draw_donut(
+        ax_right,
+        repo_counts,
+        "By Repositories (Primary Language)",
+        f"{total_repos:,}",
+        "repos",
+        "Project Mix Breakdown",
+    )
+
+    fig.suptitle(
         "Programming Language Ratio",
         color=ACCENT_BLUE,
-        fontsize=14.5,
+        fontsize=15.5,
         fontweight="bold",
-        pad=14,
+        y=0.95,
+    )
+    fig.text(
+        0.5,
+        0.02,
+        "Excludes vendor/build dirs (node_modules, venv, dist, build) · Avoids byte inflation from notebook outputs",
+        ha="center",
+        color=MUTED_COLOR,
+        fontsize=8.6,
     )
 
     fig.savefig(out_path, format="svg", facecolor=BG_COLOR, bbox_inches="tight", pad_inches=0.25)
@@ -669,8 +769,9 @@ def main() -> None:
     repos = fetch_repositories()
     owned_non_fork = [r for r in repos if not r.get("fork")]
 
-    # Languages + per-repo commit counts
-    lang_bytes: dict[str, int] = defaultdict(int)
+    # Language counts (by source files & by primary repo language) + per-repo commits
+    file_lang_counts: dict[str, int] = defaultdict(int)
+    repo_lang_counts: dict[str, int] = defaultdict(int)
     repo_commits: list[dict[str, Any]] = []
     total_stars = 0
     total_forks = 0
@@ -678,18 +779,20 @@ def main() -> None:
     for repo in owned_non_fork:
         full_name = repo["full_name"]
         default_branch = repo.get("default_branch") or "main"
+        primary_lang = repo.get("language") or "Other"
         total_stars += int(repo.get("stargazers_count", 0))
         total_forks += int(repo.get("forks_count", 0))
+        repo_lang_counts[primary_lang] += 1
 
-        for lang, n_bytes in fetch_repo_languages(full_name).items():
-            lang_bytes[lang] += int(n_bytes)
+        for lang, n_files in fetch_repo_file_languages(full_name, default_branch).items():
+            file_lang_counts[lang] += int(n_files)
 
         commit_count = fetch_repo_commit_count(full_name, default_branch)
         repo_commits.append(
             {
                 "name": repo["name"],
                 "url": repo["html_url"],
-                "language": repo.get("language") or "Other",
+                "language": primary_lang,
                 "commits": commit_count,
                 "stars": int(repo.get("stargazers_count", 0)),
                 "forks": int(repo.get("forks_count", 0)),
@@ -751,7 +854,7 @@ def main() -> None:
 
     print("Generating SVG charts...")
     generate_summary_card(stats, ASSETS_DIR / "summary_card.svg")
-    generate_languages_pie(dict(lang_bytes), ASSETS_DIR / "languages_pie.svg")
+    generate_languages_pie(dict(file_lang_counts), dict(repo_lang_counts), ASSETS_DIR / "languages_pie.svg")
     generate_top_repos_chart(repo_commits, ASSETS_DIR / "top_repos.svg")
     generate_monthly_commits_chart(cal_metrics["monthly"], ASSETS_DIR / "monthly_commits.svg")
 

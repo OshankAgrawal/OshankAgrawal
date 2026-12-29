@@ -6,7 +6,7 @@
   <img src="./assets/about.svg" width="100%" alt="About Oshank Agrawal" />
   <br /><br />
   <a href="https://oshankagrawal.github.io/portfolio/" target="_blank" rel="noreferrer">
-    <img src="https://img.shields.io/badge/Explore%20My%20Portfolio%20-4F46E5?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Explore My Portfolio" />
+    <img src="https://img.shields.io/badge/Explore%20My%20Portfolio%20-0F766E?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Explore My Portfolio" />
   </a>
 </div>
 
