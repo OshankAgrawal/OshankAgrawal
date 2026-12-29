@@ -515,9 +515,10 @@ def _draw_donut(
         ax.axis("off")
         return
 
+    existing_other = filtered.pop("Other", 0)
     sorted_items = sorted(filtered.items(), key=lambda x: x[1], reverse=True)
     top_items = sorted_items[:7]
-    other_sum = sum(v for _, v in sorted_items[7:])
+    other_sum = existing_other + sum(v for _, v in sorted_items[7:])
     if other_sum > 0:
         top_items.append(("Other", other_sum))
 
@@ -553,6 +554,7 @@ def _draw_donut(
         framealpha=0.72,
         labelcolor=TEXT_COLOR,
         fontsize=9.2,
+        labelspacing=0.42,
     )
     legend.get_title().set_color(ACCENT_BLUE)
     legend.get_title().set_fontweight("bold")
@@ -565,8 +567,8 @@ def generate_languages_pie(
     out_path: Path,
 ) -> None:
     """Create a light Glassmorphism dual-donut chart: by source files & by repositories."""
-    fig, (ax_left, ax_right) = plt.subplots(1, 2, figsize=(9.4, 5.8), facecolor=BG_COLOR)
-    fig.subplots_adjust(wspace=0.18, bottom=0.34, top=0.84)
+    fig, (ax_left, ax_right) = plt.subplots(1, 2, figsize=(9.4, 7.0), facecolor=BG_COLOR)
+    fig.subplots_adjust(wspace=0.20, bottom=0.42, top=0.86)
 
     total_files = sum(file_counts.values())
     total_repos = sum(repo_counts.values())
@@ -597,9 +599,10 @@ def generate_languages_pie(
     )
     fig.text(
         0.5,
-        0.02,
+        0.015,
         "Excludes vendor/build dirs (node_modules, venv, dist, build) · Avoids byte inflation from notebook outputs",
         ha="center",
+        va="bottom",
         color=MUTED_COLOR,
         fontsize=8.6,
     )
