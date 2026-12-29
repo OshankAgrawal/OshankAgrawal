@@ -529,13 +529,23 @@ def _draw_donut(
         for i, name in enumerate(labels)
     ]
 
-    wedges, _ = ax.pie(
+    def _fmt_pct(pct: float) -> str:
+        return f"{pct:.1f}%" if pct >= 6.0 else ""
+
+    wedges, _, autotexts = ax.pie(
         sizes,
         colors=colors,
         startangle=140,
         radius=0.95,
+        autopct=_fmt_pct,
+        pctdistance=0.79,
         wedgeprops={"width": 0.40, "edgecolor": "#ffffff", "linewidth": 2.2, "alpha": 0.88},
     )
+    light_slices = {"#d9a406", "#38bdf8", "#94a3b8", "#eab308", "#ca8a04"}
+    for txt, col in zip(autotexts, colors):
+        txt.set_color("#0f172a" if col.lower() in light_slices else "#ffffff")
+        txt.set_fontsize(8.0)
+        txt.set_fontweight("bold")
     ax.text(0, 0.06, center_top, ha="center", va="center", color=TEXT_COLOR, fontsize=11.5, fontweight="bold")
     ax.text(0, -0.11, center_bottom, ha="center", va="center", color=MUTED_COLOR, fontsize=9.2)
     ax.set_title(subtitle, color=TEXT_COLOR, fontsize=11.8, fontweight="bold", pad=8)
